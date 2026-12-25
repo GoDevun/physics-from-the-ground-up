@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics from the ground up</title>
+<meta name="devun:search" content="An interactive physics course that runs from units and measurement up to quantum physics. Pick a subject from the map, read a short plain explanation, play with a live simulation using sliders, study a labeled diagram and take a three-question check. Illustrated in deep prussian blue with carmine accents, like a vintage science textbook plate. Also known as a physics tutor, physics simulator or interactive physics textbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Class names follow BEM: block, block__element, block--modifier.
+   Ids are for scripts and #links only, never for styling. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e9ecf3);--muted:light-dark(#4d5666,#a3adbd);
+--pr:light-dark(#0b4f8a,#72b1ef);--cr:light-dark(#c1121f,#ff6b74);--soft:light-dark(#eef3f9,#171d27);
+--line:light-dark(#d5dde8,#2b3443);--gold:light-dark(#b07a00,#e8b440);--card:light-dark(#ffffff,#141922);
+--deep:#1f4370;--cream:#f6efdf}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px;line-height:1.25}
+a{color:var(--pr)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band--flush-top{padding-top:0}
+.band--alt{background:var(--soft)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--pr);background:var(--pr);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn--ghost{background:transparent;color:var(--pr)}
+.btn--cream{background:var(--cream);color:var(--deep);border-color:var(--cream)}
+.btn--ghost-cream{background:transparent;color:var(--cream);border-color:var(--cream)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--cr);outline-offset:2px}
+img{max-width:100%;display:block}
+
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);background:var(--deep);color:var(--cream);border-bottom:1px solid #ffffff1f}
+.topbar__brand{color:var(--cream);text-decoration:none;font:600 16px Inter,system-ui,sans-serif}
+.topbar__progress{font:500 14px Inter,system-ui,sans-serif;opacity:.85}
+
+/* subject nav */
+.subject-nav{display:flex;gap:4px;padding:0 max(5vw,16px);background:var(--deep);overflow-x:auto;position:sticky;top:0;z-index:5;border-bottom:1px solid #ffffff22;scrollbar-width:none}
+.subject-nav__link{flex:none;font:500 14px Inter,system-ui,sans-serif;color:var(--cream);opacity:.78;text-decoration:none;padding:12px 12px;min-height:44px;display:flex;align-items:center;border-bottom:3px solid transparent}
+.subject-nav__link:hover{opacity:1}
+.subject-nav__link--active{opacity:1;border-bottom-color:var(--cream);font-weight:600}
+
+/* lesson cards (subject page) */
+.lesson-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.lesson-card{display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-decoration:none;color:var(--ink)}
+.lesson-card:hover{border-color:var(--pr)}
+.lesson-card--done{border-color:var(--pr);background:var(--soft)}
+.lesson-card__number{font:600 13px Inter,system-ui,sans-serif;color:var(--cr)}
+.lesson-card__title{font-size:21px}
+.lesson-card__lead{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.lesson-card__status{margin-top:auto;font:600 14px Inter,system-ui,sans-serif;color:var(--pr)}
+
+/* hero */
+.hero{background:var(--deep);color:var(--cream)}
+.hero__inner{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero__text{font-size:18px;max-width:34em;opacity:.92}
+.hero__image{border-radius:14px;width:100%;aspect-ratio:3/2;object-fit:cover;box-shadow:0 18px 50px #0006}
+.hero__actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+@media(max-width:820px){.hero__inner{grid-template-columns:minmax(0,1fr)}.hero__image{order:-1}}
+
+/* subject ladder (inside hero) */
+.ladder{display:flex;gap:4px;margin-top:26px;flex-wrap:wrap}
+.ladder__link{font:500 13px Inter,system-ui,sans-serif;padding:6px 11px;border-radius:99px;background:#ffffff17;color:var(--cream);text-decoration:none}
+.ladder__link--complete{background:var(--cream);color:var(--deep)}
+.ladder__count{opacity:.75}
+
+/* subject map */
+.map-intro{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.map-intro__text{margin:6px 0 0;color:var(--muted);max-width:40em}
+.map-intro__count{margin:0;color:var(--muted);max-width:40em;font-family:Inter,system-ui,sans-serif;font-size:14px}
+.subject-row{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(16px,3vw,32px);padding:22px 0;border-top:1px solid var(--line);position:relative}
+.subject-row__image{border-radius:12px;aspect-ratio:3/2;object-fit:cover;width:100%}
+.subject-row__level{font:600 13px Inter,system-ui,sans-serif;color:var(--cr)}
+.subject-row__title{font-size:26px;margin:4px 0 6px}
+.subject-row__link{color:var(--ink);text-decoration:none}
+.subject-row__link:hover{color:var(--pr)}
+.subject-row__blurb{margin:0 0 12px;color:var(--muted);font-size:16px}
+.subject-row__passed{font:500 13px Inter,system-ui,sans-serif;color:var(--muted);margin-top:6px}
+.subject-row__action{margin:14px 0 0;color:var(--muted);font-size:16px}
+@media(max-width:640px){.subject-row{grid-template-columns:minmax(0,1fr)}.subject-row__image{max-height:170px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 14px Inter,system-ui,sans-serif;min-height:40px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--pr);color:var(--pr);text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:var(--card)}
+.chip:hover{background:var(--soft)}
+.chip--done,.chip--done:hover{background:var(--pr);color:var(--bg)}
+.chip__score{font-size:12px;opacity:.8}
+.meter{height:6px;border-radius:9px;background:var(--soft);margin:14px 0 0;max-width:360px;overflow:hidden}
+.meter__fill{display:block;height:100%;background:var(--pr)}
+
+/* page header (subject and lesson pages) */
+.page-header{position:relative;color:var(--cream);background:var(--deep) center/cover no-repeat;min-height:260px;display:flex;align-items:flex-end}
+.page-header::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#132c4ef2 0%,#132c4ecc 45%,#132c4e40 100%)}
+.page-header__inner{position:relative;width:100%}
+.page-header__crumbs{font:500 14px Inter,system-ui,sans-serif;opacity:.9;margin-bottom:10px}
+.page-header__crumb-link{color:var(--cream)}
+.page-header__lead{max-width:36em;font-size:18px;margin:12px 0 0;opacity:.95}
+.page-header__actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.page-header__status{align-self:center;opacity:.9;font-family:Inter,system-ui,sans-serif}
+
+/* lesson text */
+.lesson-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:900px){.lesson-layout{grid-template-columns:minmax(0,1fr)}}
+.explain__title{margin-bottom:12px}
+.explain__subtitle{margin-top:22px}
+/* the one tag selector: lesson bodies are written as plain <p> paragraphs */
+.explain p{margin:0 0 14px}
+.eq{font-style:italic;font-size:20px;background:var(--soft);border-left:0;border-radius:10px;padding:12px 16px;margin:6px 0 16px;overflow-x:auto;white-space:nowrap}
+.eq__note{font-style:normal;font:500 13px Inter,system-ui,sans-serif;color:var(--muted);display:block;white-space:normal}
+.keys{margin:6px 0 0;padding-left:20px}
+.keys__item{margin-bottom:6px}
+
+/* simulation */
+.sim{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;position:sticky;top:12px}
+@media(max-width:900px){.sim{position:static}}
+.sim__canvas{width:100%;display:block;border-radius:10px;background:var(--soft);touch-action:none}
+.sim__buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sim__controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin-top:12px}
+.sim__tip{margin-top:12px;font:400 15px/1.5 Inter,system-ui,sans-serif;color:var(--muted)}
+.sim__tip-lead{color:var(--cr)}
+.control__label{display:flex;justify-content:space-between;font:500 14px Inter,system-ui,sans-serif;color:var(--muted)}
+.control__value{color:var(--ink);font-weight:600}
+.control__range{width:100%;height:32px;accent-color:var(--pr);margin:0}
+.segmented{display:flex;gap:6px;flex-wrap:wrap}
+.segmented__option{min-height:38px;padding:0 12px;font-size:14px}
+.segmented__option[aria-pressed=false]{background:transparent;color:var(--pr)}
+.readout{font:500 14px/1.5 Inter,system-ui,sans-serif;margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.readout__item{background:var(--soft);border-radius:8px;padding:8px 10px}
+.readout__name{color:var(--muted);font-size:13px}
+.readout__value{display:block;font-size:18px;color:var(--ink);font-weight:600}
+
+/* diagram */
+.diagram{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:820px){.diagram{grid-template-columns:minmax(0,1fr)}}
+.diagram__svg{width:100%;height:auto;background:var(--card);border-radius:14px}
+.diagram__label{font-family:Inter,system-ui,sans-serif;font-size:15px;fill:var(--ink)}
+.diagram__label--muted{fill:var(--muted)}
+.diagram__label--primary{fill:var(--pr)}
+.diagram__label--accent{fill:var(--cr)}
+
+/* quiz */
+.quiz{max-width:820px}
+.quiz__intro{color:var(--muted);margin:8px 0 0}
+.quiz__question{margin:22px 0 0;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.quiz__prompt{font-size:19px;margin-bottom:12px}
+.quiz__options{display:grid;gap:8px}
+.quiz__option{justify-content:flex-start;text-align:left;background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:500;padding:10px 14px;line-height:1.35}
+.quiz__option:hover:not(:disabled){border-color:var(--pr)}
+.quiz__option--right{border-color:var(--pr);background:var(--pr);color:var(--bg)}
+.quiz__option--wrong{border-color:var(--cr);color:var(--cr)}
+.quiz__option:disabled{cursor:default}
+.quiz__feedback{margin-top:12px;font:400 15px/1.55 Inter,system-ui,sans-serif}
+.quiz__verdict{color:var(--pr)}
+.quiz__verdict--wrong{color:var(--cr)}
+.quiz__score{font:600 16px Inter,system-ui,sans-serif;margin-top:18px}
+.quiz__retry{margin-left:8px}
+
+/* pager and footer */
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pager__link{max-width:100%}
+.site-footer{color:var(--muted);font:400 14px Inter,system-ui,sans-serif}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="topbar__brand" href="#home">Physics from the ground up</a><span class="topbar__progress" id="topProg"></span></header>
+<nav class="subject-nav" id="snav" aria-label="Subjects"></nav>
+<main id="app"><div class="band"><p>Loading lessons…</p></div></main>
+<span id="probe" style="position:absolute;width:0;height:0;overflow:hidden"></span>
+
+<script src="js/core.js"></script>
+<script src="js/mech.js"></script>
+<script src="js/waves.js"></script>
+<script src="js/heat.js"></script>
+<script src="js/em.js"></script>
+<script src="js/optics.js"></script>
+<script src="js/modern.js"></script>
+<script src="js/quantum.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
